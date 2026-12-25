@@ -8,13 +8,15 @@ function TodoDetails() {
   useEffect(() => {
     async function fetchTodo() {
       try {
-        const response = await fetch(`http://localhost:8000/todos/${id}`);
+        const res = await fetch(`http://localhost:8000/api/todo/${id}`, {
+          credentials: 'include',
+        });
 
-        if (!response.ok) {
+        if (!res.ok) {
           throw new Error('Failed to fetch todo');
         }
 
-        const data = await response.json();
+        const data = await res.json();
         console.log(data);
         setTodoId(data[0] ?? null);
       } catch (error) {
@@ -31,8 +33,7 @@ function TodoDetails() {
 
   return (
     <div>
-      <h1>{todoId.task}</h1>
-      <p>{todoId.task_time}</p>
+      <h1>{todoId.description}</h1>
     </div>
   );
 }

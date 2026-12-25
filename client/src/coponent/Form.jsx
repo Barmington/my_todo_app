@@ -31,7 +31,7 @@ function Form() {
       }
 
       // Add the returned activity object to Context
-      setTodos(prev => [...prev, result.activity]);
+      setTodos(prev => [...prev, result.todo]);
 
       setForm({ description: '' });
 

@@ -22,12 +22,6 @@ router.post('/', async (req, res) => {
     // Check authentication
     const userId = req.session.userId;
 
-    if (!userId) {
-      return res.status(401).json({
-        message: 'Please log in first',
-      });
-    }
-
     // Save activity in PostgreSQL
     const result = await pool.query(
       `INSERT INTO todo
@@ -39,7 +33,7 @@ router.post('/', async (req, res) => {
 
     // Return newly created activity
     res.status(201).json({
-      activity: result.rows[0],
+      todo: result.rows[0],
     });
   } catch (error) {
     console.error('CREATE ACTIVITY ERROR:', error);
@@ -52,7 +46,7 @@ router.post('/', async (req, res) => {
 });
 
 // READ authenticated user's activities
-router.get('/', requireAuth, async (req, res) => {
+router.get('/', async (req, res) => {
   try {
     const userId = req.session.userId;
 
@@ -77,22 +71,47 @@ router.get('/', requireAuth, async (req, res) => {
     });
   }
 });
+// READ a single todo
+router.get('/:id', async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT * FROM todo
+       WHERE id = $1 AND user_id = $2`,
+      [req.params.id, req.session.userId],
+    );
+
+    if (!result.rows.length) {
+      return res.status(404).json({
+        message: 'Todo not found',
+      });
+    }
+
+    return res.status(200).json({
+      todo: result.rows[0],
+    });
+  } catch (error) {
+    console.error('Error fetching todo:', error);
+
+    return res.status(500).json({
+      message: 'Failed to fetch todo',
+    });
+  }
+});
 
 // UPDATE activity
 router.put('/:id', async (req, res) => {
   try {
     const { description } = req.body;
 
-    if (!description?.trim()) {
+    if (typeof description !== 'string' || !description.trim()) {
       return res.status(400).json({
-        message: 'Valid title and completed status required',
+        message: 'Description is required',
       });
     }
 
     const result = await pool.query(
       `UPDATE todo
-       SET description = $1,
-           
+       SET description = $1
        WHERE id = $2 AND user_id = $3
        RETURNING *`,
       [description, req.params.id, req.session.userId],

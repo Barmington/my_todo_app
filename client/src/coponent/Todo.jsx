@@ -50,6 +50,7 @@ function Todo() {
     try {
       const res = await fetch(`http://localhost:8000/api/todo/${id}`, {
         method: 'DELETE',
+        credentials: 'include',
       });
 
       if (!res.ok) {
