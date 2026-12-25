@@ -120,9 +120,3 @@ const response = await fetch('http://localhost:8000/api/todo', {
 });
 console.log(response.status, await response.json());
 ```
-
-## Known issues
-
-- **Editing and details** — `Update.jsx` and `TodoDetails.jsx` call `/todos/:id`. Express mounts the task router at `/api/todo` and has no single-task GET endpoint. The update query in `server/routes/crudRoute.js` also has an extra comma after `SET description = $1`.
-- **Deleting** — The DELETE request in `client/src/coponent/Todo.jsx` omits `credentials: 'include'`. This can cause a 401 response even after login.
-- **Completion** — The checkbox changes React state only. Refreshing the page loses the completion status.
