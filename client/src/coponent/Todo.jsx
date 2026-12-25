@@ -26,25 +26,29 @@ function Todo() {
   useEffect(() => {
     const fetchTodos = async () => {
       try {
-        const res = await fetch('http://localhost:8000/todos');
+        const response = await fetch('http://localhost:8000/api/todo', {
+          method: 'GET',
+          credentials: 'include',
+        });
 
-        if (!res.ok) {
-          throw new Error(`Fetch failed: ${res.status}`);
+        const data = await response.json();
+        console.log(data);
+
+        if (!response.ok) {
+          throw new Error(data.message || `Fetch failed: ${response.status}`);
         }
 
-        const result = await res.json();
-        setTodos(result);
+        setTodos(data.todos);
       } catch (error) {
         console.error('Error fetching todos:', error);
       }
     };
-
     fetchTodos();
   }, [setTodos]);
 
   async function handleDelete(id) {
     try {
-      const res = await fetch(`http://localhost:8000/todos/${id}`, {
+      const res = await fetch(`http://localhost:8000/api/todo/${id}`, {
         method: 'DELETE',
       });
 
@@ -101,9 +105,8 @@ function Todo() {
                   font: todo.isComplete ? 'normal' : 'inherit',
                 }}
               >
-                {todo.task}
+                {todo.description}
               </p>
-              <p className="text-sm text-gray-500">{todo.task_time}</p>
 
               <button
                 style={{
@@ -112,7 +115,7 @@ function Todo() {
                 type="button"
                 onClick={() => navigate(`/edit/${todo.id}`)}
                 className="text-gray-600 hover:text-blue-700"
-                aria-label={`Edit ${todo.task}`}
+                aria-label={`Edit ${todo.description}`}
               >
                 <MdOutlineEdit size={20} />
               </button>

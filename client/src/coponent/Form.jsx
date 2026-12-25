@@ -10,35 +10,37 @@ function Form() {
   const handleSubmit = async event => {
     event.preventDefault();
 
-    if (!form.task.trim()) return;
+    if (!form.description.trim()) return;
+
     try {
-      const res = await fetch('http://localhost:8000/todos', {
+      const res = await fetch('http://localhost:8000/api/todo', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify(form),
       });
-      // const res = await axios(
-      //   'http://localhost:8000/todos',
-      //   { task, task_time },
-      //   {
-      //     headers: {
-      //       Accept: 'application/json',
-      //     },
-      //   },
-      // );
-      if (!res.ok) {
-        throw new Error('Failed to create todo');
-      }
-      // console.log(res.data);
-      const result = res.json();
 
-      setTodos(prev => [...prev, { ...result }]);
-      setForm({ task: '', task_time: '' });
-      navigate('/');
+      const result = await res.json();
+
+      console.log('Todo result:', result);
+
+      if (!res.ok) {
+        throw new Error(result.message || 'Failed to create activity');
+      }
+
+      // Add the returned activity object to Context
+      setTodos(prev => [...prev, result.activity]);
+
+      setForm({ description: '' });
+
+      navigate('/todo');
     } catch (error) {
-      console.error('Error creating todo:', error);
+      console.error('Error creating activity:', error);
     }
   };
+
   const handleChange = event => {
     const { name, value } = event.target;
 
@@ -52,28 +54,16 @@ function Form() {
       >
         <div className="flex items-center p-1">
           <div className="w-full pr-1">
-            <label htmlFor="task" className="font-bold">
-              Enter task
+            <label htmlFor="description" className="font-bold">
+              Enter activity
             </label>
             <input
               className="focus:outline-2 focus:rounded-lg h-7 w-67 bg-white outline-1 rounded-md "
               type="text"
-              id="task"
-              name="task"
-              value={form.task}
-              onChange={handleChange}
-            />
-          </div>
-          <div>
-            <label htmlFor="task" className="font-bold transform-3d">
-              Time
-            </label>
-            <input
-              className="h-7 rounded-md bg-white text-green-900 outline-1 font-bold"
-              type="time"
-              id="task_time"
-              name="task_time"
-              value={form.task_time}
+              id="description"
+              name="description"
+              placeholder=" Activity"
+              value={form.description}
               onChange={handleChange}
             />
           </div>
