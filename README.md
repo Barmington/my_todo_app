@@ -2,8 +2,6 @@
 
 My Todo App is a full-stack task manager built with React, Express and PostgreSQL. Users can register, sign in and add tasks to a personal list. The server uses the signed-in user's ID to retrieve their tasks, newest first.
 
-The app is in development. See [Known issues](#known-issues) for the current limits on editing, deleting and marking tasks complete.
-
 ## How it works
 
 - The **client** uses React, React Router and the Context API for navigation and shared state. Vite runs the development server.
